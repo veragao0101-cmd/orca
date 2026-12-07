@@ -4,6 +4,7 @@ import { detectBareFilenameLinks } from './terminal-bare-file-link-detection'
 import {
   hasPathSeparator,
   mergeTerminalFileLinkRanges,
+  readParenthesizedLocationLink,
   readParenthesizedTerminalPathRange,
   toParsedTerminalFileLink,
   trimGluedNonAsciiProse,
@@ -88,7 +89,8 @@ function detectLocalPathLinks(
     if (!range || !hasPathSeparator(range.text) || isInsideUriScheme(lineText, range)) {
       continue
     }
-    const link = toParsedTerminalFileLink(range)
+    const link =
+      readParenthesizedLocationLink(lineText, rawStart, match[0]) ?? toParsedTerminalFileLink(range)
     if (link) {
       paths.push(link)
     }

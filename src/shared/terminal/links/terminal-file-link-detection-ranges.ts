@@ -161,3 +161,43 @@ export function toParsedTerminalFileLink(
     displayText: range.text
   }
 }
+
+// Why: tsc without a TTY and MSBuild/dotnet print `path(line,col): error`; `(` is a path character (route groups), so the body stops at `(line`.
+const PARENTHESIZED_LOCATION_PATTERN = /^(.*\.[\p{L}\p{N}]+)\((\d+)(\))?$/u
+const PARENTHESIZED_COLUMN_PATTERN = /,(\d+)\)/y
+
+export function readParenthesizedLocationLink(
+  lineText: string,
+  rawStart: number,
+  matchText: string
+): ParsedTerminalFileLink | null {
+  const match = PARENTHESIZED_LOCATION_PATTERN.exec(matchText)
+  if (!match) {
+    return null
+  }
+  let endIndex = rawStart + matchText.length
+  let column: number | null = null
+  if (!match[3]) {
+    PARENTHESIZED_COLUMN_PATTERN.lastIndex = endIndex
+    const rest = PARENTHESIZED_COLUMN_PATTERN.exec(lineText)
+    if (!rest) {
+      return null
+    }
+    column = Number(rest[1]) || null
+    endIndex += rest[0].length
+  }
+  const pathRange = trimTerminalPathBoundaryPunctuation(match[1], rawStart)
+  const parsed = pathRange ? parseExplicitFileLinkTarget(pathRange.text) : null
+  if (!pathRange || !parsed || parsed.line !== null) {
+    return null
+  }
+  const line = Number(match[2]) || null
+  return {
+    pathText: parsed.pathText,
+    line,
+    column: line === null ? null : column,
+    startIndex: pathRange.startIndex,
+    endIndex,
+    displayText: lineText.slice(pathRange.startIndex, endIndex)
+  }
+}

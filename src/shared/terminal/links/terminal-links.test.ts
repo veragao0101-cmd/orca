@@ -372,6 +372,30 @@ describe('terminal path helpers', () => {
     }
   )
 
+  it.each([
+    ["src/a.ts(1,7): error TS2322: Type 'string' is not assignable", false, 'src/a.ts', 1, 7],
+    ['src/a.ts(10): warning', false, 'src/a.ts', 10, null],
+    ['app/(shop)/page.tsx(3,4): error', false, 'app/(shop)/page.tsx', 3, 4],
+    [
+      'C:\\src\\app\\Program.cs(10,5): error CS1002: ; expected',
+      true,
+      'C:\\src\\app\\Program.cs',
+      10,
+      5
+    ]
+  ])(
+    'reads the (line,col) location tsc and MSBuild print in %s',
+    (text, windowsHost, pathText, line, column) => {
+      expect(
+        extractTerminalFileLinks(text, windowsHost).map((link) => ({
+          pathText: link.pathText,
+          line: link.line,
+          column: link.column
+        }))
+      ).toEqual([{ pathText, line, column }])
+    }
+  )
+
   describe('plain-text file:// URIs', () => {
     it('does not also emit a bare-path link for the URI body', () => {
       const links = extractTerminalFileLinks('file:///Users/dev/orca/report.html')
