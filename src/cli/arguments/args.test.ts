@@ -54,7 +54,20 @@ describe('parseArgs', () => {
     [['bot', 'look-around', 'set', '--on=true'], 'on'],
     [['bot', 'look-around', 'set', '--off=true'], 'off'],
     [['bot', 'look-around', 'set', '--every-day=true'], 'every-day'],
-    [['mcp', 'exec', '--agent', 'codex', '--outside-workspace=true'], 'outside-workspace']
+    [['mcp', 'exec', '--agent', 'codex', '--outside-workspace=true'], 'outside-workspace'],
+    [['cookie', 'set', '--name', 'sid', '--value', 'abc', '--secure=false'], 'secure'],
+    [['cookie', 'set', '--name', 'sid', '--value', 'abc', '--httpOnly=false'], 'httpOnly'],
+    [
+      ['computer', 'click', '--app', 'Notes', '--x', '1', '--y', '2', '--no-screenshot=false'],
+      'no-screenshot'
+    ],
+    [['orchestration', 'check', '--peek=false'], 'peek'],
+    [['orchestration', 'check', '--format=false'], 'format'],
+    [['orchestration', 'task-list', '--brief=false'], 'brief'],
+    [['orchestration', 'dispatch-show', '--task', 't1', '--preamble=false'], 'preamble'],
+    [['bot', 'item', 'list', '--here=false'], 'here'],
+    [['bot', 'item', 'list', '--everyone=false'], 'everyone'],
+    [['bot', 'create', '--offer=false', '--name', 'Scout', '--purpose', 'Watch CI'], 'offer']
   ])('refuses a value for the switch in %j', (argv, flag) => {
     const paths = COMMAND_SPECS.map((spec) => spec.path)
     const parsed = parseArgs(argv, paths, COMMAND_SPECS)
